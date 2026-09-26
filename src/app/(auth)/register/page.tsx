@@ -17,6 +17,7 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Clock, CheckCircle, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { PDPAConsent } from "@/components/pdpa-consent";
+import { PILOT, isPilotOver } from "@/lib/pilot";
 
 const ROLES = [
   {
@@ -305,6 +306,14 @@ function RegisterWizard() {
       {/* ฟอร์ม */}
       <main className="flex items-start justify-center px-4 py-10 lg:items-center lg:px-12">
         <form onSubmit={handleRegister} className="w-full max-w-xl space-y-6">
+          {isPilotOver && (
+            <div className="rounded-lg border border-[var(--brand-brass)]/40 bg-accent p-4 text-[0.85rem] leading-relaxed text-accent-foreground">
+              <strong>โครงการนำร่องสิ้นสุดแล้ว</strong> — ดำเนินการ {PILOT.periodLabel}{" "}
+              ขณะนี้ปิดรับนักศึกษาและผู้ว่าจ้างรายใหม่ คุณยังสมัครไว้ได้
+              แต่จะยังไม่มีงานให้รับจนกว่าจะเปิดโครงการรอบถัดไป
+            </div>
+          )}
+
           <div>
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-[var(--brand-brass)]">
               ขั้นตอน {step + 1} จาก {STEPS.length}

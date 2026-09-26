@@ -22,20 +22,7 @@ import {
 import { getCampusLabel } from "@/types/database";
 import { rankJobs } from "@/lib/job-rank";
 import { HeroJobCard } from "@/components/hero-job-card";
-
-const JOB_TYPE_LABELS: Record<string, string> = {
-  PAID: "งานจ้าง",
-  VOLUNTEER: "จิตอาสา",
-  TRAINING: "ฝึกทักษะ",
-  EXEMPTED: "ยกเว้นค่าบริการ",
-};
-
-const JOB_CATEGORY_LABELS: Record<string, string> = {
-  electrical: "ไฟฟ้า",
-  hvac: "แอร์/เครื่องเย็น",
-  automotive: "ยานยนต์",
-  general: "ทั่วไป",
-};
+import { PILOT, isPilotOver } from "@/lib/pilot";
 
 
 export default async function HomePage() {
@@ -77,16 +64,26 @@ export default async function HomePage() {
   type JobRow = NonNullable<typeof recentJobs>[number];
   const featuredJobs = rankJobs<JobRow>((recentJobs ?? []) as JobRow[]).slice(0, 10);
 
-  // แสดงเฉพาะตัวเลขที่มีค่าจริง — ระบบช่วง pilot ที่โชว์ 0 ติดกันหลายช่อง
+  // ระหว่างโครงการ แสดงเฉพาะตัวเลขที่มีค่าจริง เพราะ 0 ติดกันหลายช่อง
   // ทำให้ผู้ใช้ใหม่คิดว่าไม่มีใครใช้งาน
-  const stats = [
-    { label: "นักศึกษาช่าง", value: totalStudents ?? 0, icon: Users },
-    { label: "งานที่เปิดรับ", value: featuredJobs.length, icon: Wrench },
-    { label: "ผู้ว่าจ้าง", value: totalEmployers ?? 0, icon: Briefcase },
-    { label: "งานสำเร็จ", value: completedJobs ?? 0, icon: CheckCircle },
-    { label: "การประเมิน", value: totalEvaluations ?? 0, icon: Star },
-    { label: "ใบรับรองทักษะ", value: totalCredentials ?? 0, icon: Award },
-  ].filter((s) => s.value > 0);
+  //
+  // หลังโครงการจบ กลายเป็นการรายงานผล จึงแสดงจำนวนการมีส่วนร่วมที่
+  // ไม่กำกวม ได้แก่ ผู้ลงทะเบียนและงานที่บันทึกไว้ ส่วนผลลัพธ์อย่าง
+  // การประเมินและใบรับรองอยู่ในรายงานฉบับสมบูรณ์ ซึ่งอธิบายบริบทได้
+  const stats = isPilotOver
+    ? [
+        { label: "นักศึกษาที่ลงทะเบียน", value: totalStudents ?? 0, icon: Users },
+        { label: "ผู้ว่าจ้างในระบบ", value: totalEmployers ?? 0, icon: Briefcase },
+        { label: "งานที่บันทึกในระบบ", value: totalJobs ?? 0, icon: Wrench },
+      ]
+    : [
+        { label: "นักศึกษาช่าง", value: totalStudents ?? 0, icon: Users },
+        { label: "งานที่เปิดรับ", value: featuredJobs.length, icon: Wrench },
+        { label: "ผู้ว่าจ้าง", value: totalEmployers ?? 0, icon: Briefcase },
+        { label: "งานสำเร็จ", value: completedJobs ?? 0, icon: CheckCircle },
+        { label: "การประเมิน", value: totalEvaluations ?? 0, icon: Star },
+        { label: "ใบรับรองทักษะ", value: totalCredentials ?? 0, icon: Award },
+      ].filter((s) => s.value > 0);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -103,28 +100,57 @@ export default async function HomePage() {
                 <span className="block text-primary">โปร่งใส ตรวจสอบได้</span>
               </h1>
               <p className="mt-5 max-w-[48ch] text-base md:text-lg text-muted-foreground">
-                ระบบกลางที่เชื่อมงานซ่อมบำรุงในมหาวิทยาลัยกับนักศึกษาช่างที่พร้อมทำงาน
-                บันทึกผลงาน คะแนน และใบรับรองที่ตรวจสอบย้อนหลังได้
+                {isPilotOver
+                  ? `ระบบกลางที่เชื่อมงานซ่อมบำรุงในมหาวิทยาลัยกับนักศึกษาช่าง ดำเนินการนำร่อง ${PILOT.periodLabel} ข้อมูลงาน คะแนน และใบรับรองยังเปิดให้ตรวจสอบย้อนหลังได้`
+                  : "ระบบกลางที่เชื่อมงานซ่อมบำรุงในมหาวิทยาลัยกับนักศึกษาช่างที่พร้อมทำงาน บันทึกผลงาน คะแนน และใบรับรองที่ตรวจสอบย้อนหลังได้"}
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button size="lg" render={<Link href="/register?role=student" />}>
-                  ฉันเป็นนักศึกษา — เริ่มรับงาน
-                  <ArrowRight className="size-4" />
-                </Button>
-                <Button size="lg" variant="outline" render={<Link href="/register?role=employer" />}>
-                  ต้องการจ้างช่าง
-                </Button>
+                {isPilotOver ? (
+                  <>
+                    <Button size="lg" render={<Link href="/jobs" />}>
+                      ดูงานทั้งหมดในระบบ
+                      <ArrowRight className="size-4" />
+                    </Button>
+                    <Button size="lg" variant="outline" render={<Link href="/verify" />}>
+                      ตรวจสอบใบรับรอง
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button size="lg" render={<Link href="/register?role=student" />}>
+                      ฉันเป็นนักศึกษา — เริ่มรับงาน
+                      <ArrowRight className="size-4" />
+                    </Button>
+                    <Button size="lg" variant="outline" render={<Link href="/register?role=employer" />}>
+                      ต้องการจ้างช่าง
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
 
             {/* สถานะจริงของโครงการ — ตัวเลขที่ยังเป็น 0 ถูกกรองออกไปแล้ว */}
             <aside className="rounded-lg border bg-background p-6">
-              <p className="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-[var(--brand-success)]">
-                <span className="size-2 rounded-full bg-[var(--brand-success)] ring-3 ring-[var(--brand-success)]/25" />
-                เปิดรับสมัคร
+              <p
+                className={cn(
+                  "flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.1em]",
+                  isPilotOver ? "text-muted-foreground" : "text-[var(--brand-success)]"
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-2 rounded-full",
+                    isPilotOver
+                      ? "bg-muted-foreground"
+                      : "bg-[var(--brand-success)] ring-3 ring-[var(--brand-success)]/25"
+                  )}
+                />
+                {isPilotOver ? "สิ้นสุดระยะนำร่องแล้ว" : "เปิดรับสมัคร"}
               </p>
-              <h2 className="mt-3 text-xl font-bold">สถานะโครงการวันนี้</h2>
+              <h2 className="mt-3 text-xl font-bold">
+                {isPilotOver ? "สรุปการมีส่วนร่วม" : "สถานะโครงการวันนี้"}
+              </h2>
 
               <dl className="mt-5 space-y-3">
                 {stats.map((s) => (
@@ -142,7 +168,9 @@ export default async function HomePage() {
               </dl>
 
               <p className="mt-5 text-[0.8rem] leading-relaxed text-muted-foreground">
-                ระยะนำร่อง เม.ย.–ก.ย. 2569 · เปิดรับนักศึกษา 20 คน และงานซ่อมบำรุง 30 รายการ
+                {isPilotOver
+                  ? `ระยะนำร่อง ${PILOT.periodLabel} · สิ้นสุดการรับสมัครและรับงานแล้ว ระบบยังเปิดให้ตรวจสอบข้อมูลย้อนหลัง`
+                  : `ระยะนำร่อง ${PILOT.periodLabel} · เปิดรับนักศึกษา 20 คน และงานซ่อมบำรุง 30 รายการ`}
               </p>
             </aside>
           </div>
@@ -153,12 +181,19 @@ export default async function HomePage() {
       {featuredJobs.length === 0 ? (
         <section className="border-b">
           <div className="max-w-6xl mx-auto px-4 py-14 text-center">
-            <h2 className="text-2xl font-bold">ยังไม่มีงานที่เปิดรับตอนนี้</h2>
+            <h2 className="text-2xl font-bold">
+              {isPilotOver ? "ปิดรับงานแล้ว" : "ยังไม่มีงานที่เปิดรับตอนนี้"}
+            </h2>
             <p className="mt-2 text-muted-foreground">
-              งานใหม่จะประกาศเมื่อหน่วยงานในมหาวิทยาลัยส่งคำขอเข้ามา — สมัครไว้ก่อนเพื่อรับแจ้งเตือน
+              {isPilotOver
+                ? `โครงการนำร่อง ${PILOT.periodLabel} สิ้นสุดแล้ว งานที่ดำเนินการไปทั้งหมดยังดูย้อนหลังได้`
+                : "งานใหม่จะประกาศเมื่อหน่วยงานในมหาวิทยาลัยส่งคำขอเข้ามา — สมัครไว้ก่อนเพื่อรับแจ้งเตือน"}
             </p>
-            <Button className="mt-6" render={<Link href="/register?role=student" />}>
-              สมัครเป็นนักศึกษาช่าง
+            <Button
+              className="mt-6"
+              render={<Link href={isPilotOver ? "/jobs" : "/register?role=student"} />}
+            >
+              {isPilotOver ? "ดูงานทั้งหมดในระบบ" : "สมัครเป็นนักศึกษาช่าง"}
             </Button>
           </div>
         </section>

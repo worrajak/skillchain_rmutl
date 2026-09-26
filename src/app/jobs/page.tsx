@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Briefcase, ArrowLeft, Search } from "lucide-react";
 import { HeroJobCard } from "@/components/hero-job-card";
 import { rankJobs } from "@/lib/job-rank";
+import { PILOT, isPilotOver } from "@/lib/pilot";
 
 const TYPE_TH: Record<string, string> = { PAID: "งานจ้าง", VOLUNTEER: "จิตอาสา", TRAINING: "ฝึกทักษะ", EXEMPTED: "ยกเว้นค่าบริการ" };
 const CAT_TH: Record<string, string> = { electrical: "ไฟฟ้า", hvac: "แอร์/เครื่องเย็น", automotive: "ยานยนต์", general: "ทั่วไป" };
@@ -146,13 +147,26 @@ export default async function PublicJobsPage({
         {/* CTA Banner */}
         <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
           <CardContent className="py-5 text-center space-y-2">
-            <h3 className="text-base md:text-lg font-semibold text-foreground">สนใจจ้างนักศึกษาช่าง?</h3>
+            <h3 className="text-base md:text-lg font-semibold text-foreground">
+              {isPilotOver ? "โครงการนำร่องสิ้นสุดแล้ว" : "สนใจจ้างนักศึกษาช่าง?"}
+            </h3>
             <p className="text-xs md:text-sm text-muted-foreground">
-              ลงทะเบียนเป็นผู้ว่าจ้าง เพื่อประกาศงานและจ้างนักศึกษา มทร.ล้านนา
+              {isPilotOver
+                ? `ดำเนินการ ${PILOT.periodLabel} · ปิดรับงานและผู้ว่าจ้างรายใหม่แล้ว ข้อมูลทั้งหมดยังเปิดให้ตรวจสอบ`
+                : "ลงทะเบียนเป็นผู้ว่าจ้าง เพื่อประกาศงานและจ้างนักศึกษา มทร.ล้านนา"}
             </p>
             <div className="flex justify-center gap-2 pt-1">
-              <Link href="/register"><Button size="sm">ลงทะเบียนผู้ว่าจ้าง</Button></Link>
-              <Link href="/about"><Button size="sm" variant="outline">เกี่ยวกับระบบ</Button></Link>
+              {isPilotOver ? (
+                <>
+                  <Link href="/verify"><Button size="sm">ตรวจสอบใบรับรอง</Button></Link>
+                  <Link href="/about"><Button size="sm" variant="outline">เกี่ยวกับระบบ</Button></Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/register"><Button size="sm">ลงทะเบียนผู้ว่าจ้าง</Button></Link>
+                  <Link href="/about"><Button size="sm" variant="outline">เกี่ยวกับระบบ</Button></Link>
+                </>
+              )}
             </div>
           </CardContent>
         </Card>
