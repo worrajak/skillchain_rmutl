@@ -161,7 +161,7 @@ export default function AdminApprovalsPage() {
             </div>
           ) : list.length > 0 ? (
             <div className="overflow-x-auto">
-              <Table>
+              <Table stackOnMobile>
                 <TableHeader>
                   <TableRow>
                     <TableHead>ชื่อ</TableHead>
@@ -176,21 +176,21 @@ export default function AdminApprovalsPage() {
                 <TableBody>
                   {list.map((u) => (
                     <TableRow key={u.id}>
-                      <TableCell className="font-medium text-foreground">{u.name}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{u.email}</TableCell>
-                      <TableCell>
-                        <span className="inline-flex rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 text-xs font-medium">
+                      <TableCell data-cell="title" className="font-medium text-foreground">{u.name}</TableCell>
+                      <TableCell data-label="อีเมล" className="text-xs text-muted-foreground">{u.email}</TableCell>
+                      <TableCell data-label="บทบาท">
+                        <span className="inline-flex rounded-full bg-secondary text-primary px-2 py-0.5 text-xs font-medium">
                           {ROLE_LABELS[u.role] ?? u.role}
                         </span>
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">
+                      <TableCell data-label="ข้อมูลเพิ่มเติม" className="text-xs text-muted-foreground max-w-[200px] truncate max-md:max-w-none max-md:overflow-visible">
                         {extraInfo(u)}
                       </TableCell>
-                      <TableCell>{statusBadge(u.approval_status)}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell data-label="สถานะ">{statusBadge(u.approval_status)}</TableCell>
+                      <TableCell data-label="วันที่สมัคร" className="text-xs text-muted-foreground">
                         {new Date(u.created_at).toLocaleDateString("th-TH")}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell data-cell="actions" className="text-right">
                         <div className="flex justify-end gap-1">
                           {u.approval_status !== "APPROVED" && (
                             <Button size="sm" variant="ghost" className="text-green-600" onClick={() => handleApprove(u.id)}>

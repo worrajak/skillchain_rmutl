@@ -159,3 +159,75 @@
     font-variant-numeric: tabular-nums;
   }
 }
+/* ── ตารางพับเป็นการ์ดบนมือถือ ────────────────────────────────────
+   ใช้กับ <Table stackOnMobile> บนจอเล็กกว่า md แต่ละแถวกลายเป็นการ์ด
+   แต่ละช่องแสดงชื่อคอลัมน์จาก data-label ทางซ้าย ค่าทางขวา
+   แทนการเลื่อนตารางซ้ายขวาที่ต้องจำว่าแต่ละคอลัมน์คืออะไร
+
+   data-label="..."     แถว ชื่อคอลัมน์ : ค่า
+   data-cell="title"    บรรทัดหัวการ์ด ตัวหนา เต็มความกว้าง ไม่มีชื่อคอลัมน์
+   data-cell="actions"  แถวปุ่มท้ายการ์ด มีเส้นคั่น ปุ่มขึ้นบรรทัดใหม่ได้
+   ──────────────────────────────────────────────────────────────── */
+@media (max-width: 767.98px) {
+  [data-stack] [data-slot="table-header"] {
+    display: none;
+  }
+  [data-stack] table,
+  [data-stack] [data-slot="table-body"],
+  [data-stack] [data-slot="table-row"],
+  [data-stack] [data-slot="table-cell"] {
+    display: block;
+    width: 100%;
+  }
+  [data-stack] [data-slot="table-row"] {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  [data-stack] [data-slot="table-row"]:hover {
+    background: var(--card);
+  }
+  [data-stack] [data-slot="table-cell"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  [data-stack] [data-slot="table-cell"][data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    text-align: left;
+  }
+  [data-stack] [data-slot="table-cell"][data-cell="title"] {
+    display: block;
+    padding-bottom: 0.4rem;
+    text-align: left;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  [data-stack] [data-slot="table-cell"][data-cell="actions"] {
+    display: block;
+    margin-top: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    text-align: left;
+  }
+  [data-stack] [data-slot="table-cell"][data-cell="actions"] > div {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  /* ปุ่มในการ์ดต้องกดง่าย — สูงอย่างน้อย 44px ตามขนาดเป้ากดบนจอสัมผัส */
+  [data-stack] [data-cell="actions"] [data-slot="button"] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}

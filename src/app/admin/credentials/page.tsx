@@ -168,7 +168,7 @@ export default function AdminCredentialsPage() {
             </div>
           ) : filtered.length > 0 ? (
             <div className="overflow-x-auto">
-              <Table>
+              <Table stackOnMobile>
                 <TableHeader>
                   <TableRow>
                     <TableHead>นักศึกษา</TableHead>
@@ -184,25 +184,25 @@ export default function AdminCredentialsPage() {
                 <TableBody>
                   {filtered.map((c) => (
                     <TableRow key={c.id}>
-                      <TableCell>
+                      <TableCell data-cell="title">
                         <div className="font-medium text-foreground">{c.student?.name ?? "-"}</div>
-                        <div className="text-[10px] text-muted-foreground">{c.student?.email}</div>
+                        <div className="text-[0.68rem] font-normal text-muted-foreground">{c.student?.email}</div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="ระดับ">
                         <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${LEVEL_LABELS[c.credential_level]?.color ?? ""}`}>
                           {LEVEL_LABELS[c.credential_level]?.label ?? c.credential_level}
                         </span>
                       </TableCell>
-                      <TableCell className="text-xs">{CERTIFYING_LABELS[c.certified_by] ?? c.certified_by}</TableCell>
-                      <TableCell className="text-xs">{c.specialization ?? "-"}</TableCell>
-                      <TableCell className="text-xs font-mono">{c.certificate_ref ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{new Date(c.issued_at).toLocaleDateString("th-TH")}</TableCell>
-                      <TableCell>
+                      <TableCell data-label="รับรองโดย" className="text-xs">{CERTIFYING_LABELS[c.certified_by] ?? c.certified_by}</TableCell>
+                      <TableCell data-label="สาขา" className="text-xs">{c.specialization ?? "-"}</TableCell>
+                      <TableCell data-label="เลขที่ใบรับรอง" className="text-xs font-mono">{c.certificate_ref ?? "-"}</TableCell>
+                      <TableCell data-label="วันที่ออก" className="text-xs">{new Date(c.issued_at).toLocaleDateString("th-TH")}</TableCell>
+                      <TableCell data-label="สถานะ">
                         <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${c.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
                           {c.is_active ? "ใช้งาน" : "ระงับ"}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell data-cell="actions" className="text-right">
                         <Button variant="ghost" size="sm" onClick={() => handleToggle(c.id, c.is_active)}>
                           {c.is_active ? "ระงับ" : "เปิด"}
                         </Button>

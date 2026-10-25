@@ -218,7 +218,7 @@ export default function AdminUsersPage() {
             </div>
           ) : users.length > 0 ? (
             <div className="overflow-x-auto">
-              <Table>
+              <Table stackOnMobile>
                 <TableHeader>
                   <TableRow>
                     <TableHead>ชื่อ</TableHead>
@@ -233,22 +233,22 @@ export default function AdminUsersPage() {
                 <TableBody>
                   {users.map((user) => (
                     <TableRow key={user.id}>
-                      <TableCell className="font-medium text-foreground">
+                      <TableCell data-cell="title" className="font-medium text-foreground">
                         {user.name}
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
+                      <TableCell data-label="อีเมล" className="text-muted-foreground text-xs">
                         {user.email}
                       </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 text-xs font-medium">
+                      <TableCell data-label="บทบาท">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-secondary text-primary px-2 py-0.5 text-xs font-medium">
                           {user.role === "admin" || user.role === "superadmin" ? (
                             <Shield className="size-3" />
                           ) : null}
                           {roleLabel(user.role)}
                         </span>
                       </TableCell>
-                      <TableCell className="text-sm">{getCampusLabel(String(user.campus))}</TableCell>
-                      <TableCell>
+                      <TableCell data-label="วิทยาเขต" className="text-sm">{getCampusLabel(String(user.campus))}</TableCell>
+                      <TableCell data-label="สถานะ">
                         <span
                           className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                             user.is_active
@@ -259,14 +259,15 @@ export default function AdminUsersPage() {
                           {user.is_active ? "ใช้งาน" : "ระงับ"}
                         </span>
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell data-label="วันที่สมัคร" className="text-xs text-muted-foreground">
                         {new Date(user.created_at).toLocaleDateString("th-TH")}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell data-cell="actions" className="text-right">
                         <div className="flex justify-end gap-1">
                           <Link href={`/admin/permissions/${user.id}`}>
-                            <Button variant="ghost" size="sm" title="จัดการสิทธิ์">
-                              <ShieldCheck className="size-4 text-blue-600" />
+                            <Button variant="ghost" size="sm" title="จัดการสิทธิ์" aria-label="จัดการสิทธิ์">
+                              <ShieldCheck className="size-4 text-primary" />
+                              <span className="md:sr-only">สิทธิ์</span>
                             </Button>
                           </Link>
                           <Button
@@ -277,8 +278,11 @@ export default function AdminUsersPage() {
                               setEditUserOriginalRole(user.role);
                               setEditOpen(true);
                             }}
+                            title="แก้ไข"
+                            aria-label="แก้ไข"
                           >
                             <Edit2 className="size-4" />
+                            <span className="md:sr-only">แก้ไข</span>
                           </Button>
                           <Button
                             variant="ghost"
@@ -287,13 +291,17 @@ export default function AdminUsersPage() {
                           >
                             {user.is_active ? "ระงับ" : "เปิด"}
                           </Button>
+                          {/* บนมือถือดันปุ่มลบไปชิดขวา ห่างจากปุ่มระงับ กันกดพลาด */}
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-red-600"
+                            className="text-destructive max-md:ml-auto"
                             onClick={() => handleDelete(user)}
+                            title="ลบผู้ใช้"
+                            aria-label="ลบผู้ใช้"
                           >
                             <Trash2 className="size-4" />
+                            <span className="md:sr-only">ลบ</span>
                           </Button>
                         </div>
                       </TableCell>

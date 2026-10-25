@@ -83,7 +83,7 @@ export default function AdminReviewsPage() {
           <CardHeader><CardTitle className="text-foreground">การประเมินโดยอาจารย์ (Rubric 4 ด้าน)</CardTitle></CardHeader>
           <CardContent>
             {evaluations.length > 0 ? (
-              <Table>
+              <Table stackOnMobile>
                 <TableHeader>
                   <TableRow>
                     <TableHead>งาน</TableHead>
@@ -100,15 +100,15 @@ export default function AdminReviewsPage() {
                 <TableBody>
                   {evaluations.map((e: Record<string, unknown>) => (
                     <TableRow key={e.id as string}>
-                      <TableCell className="text-xs">{(e.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(e.teacher as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(e.student as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-center font-mono">{e.score_quality as number}/4</TableCell>
-                      <TableCell className="text-center font-mono">{e.score_skill as number}/4</TableCell>
-                      <TableCell className="text-center font-mono">{e.score_time as number}/4</TableCell>
-                      <TableCell className="text-center font-mono">{e.score_tool as number}/4</TableCell>
-                      <TableCell className="text-center font-bold">{Number(e.weighted_score).toFixed(2)}</TableCell>
-                      <TableCell className="text-[10px]">{new Date(e.created_at as string).toLocaleDateString("th-TH")}</TableCell>
+                      <TableCell data-cell="title" className="text-xs">{(e.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
+                      <TableCell data-label="อาจารย์" className="text-xs">{(e.teacher as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="นักศึกษา" className="text-xs">{(e.student as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="คุณภาพ" className="text-center font-mono">{e.score_quality as number}/4</TableCell>
+                      <TableCell data-label="ทักษะ" className="text-center font-mono">{e.score_skill as number}/4</TableCell>
+                      <TableCell data-label="เวลา" className="text-center font-mono">{e.score_time as number}/4</TableCell>
+                      <TableCell data-label="อุปกรณ์" className="text-center font-mono">{e.score_tool as number}/4</TableCell>
+                      <TableCell data-label="รวม" className="text-center font-bold">{Number(e.weighted_score).toFixed(2)}</TableCell>
+                      <TableCell data-label="วันที่" className="text-[0.68rem]">{new Date(e.created_at as string).toLocaleDateString("th-TH")}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -126,7 +126,7 @@ export default function AdminReviewsPage() {
           <CardHeader><CardTitle className="text-foreground">ผู้จ้างให้ดาวนักศึกษา (1-5 ดาว)</CardTitle></CardHeader>
           <CardContent>
             {employerReviews.length > 0 ? (
-              <Table>
+              <Table stackOnMobile>
                 <TableHeader>
                   <TableRow>
                     <TableHead>งาน</TableHead>
@@ -142,14 +142,14 @@ export default function AdminReviewsPage() {
                 <TableBody>
                   {employerReviews.map((r: Record<string, unknown>) => (
                     <TableRow key={r.id as string}>
-                      <TableCell className="text-xs">{(r.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(r.employer as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(r.student as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-center text-yellow-600">{stars(r.score_quality as number)}</TableCell>
-                      <TableCell className="text-center text-yellow-600">{stars(r.score_punctuality as number)}</TableCell>
-                      <TableCell className="text-center text-yellow-600">{stars(r.score_attitude as number)}</TableCell>
-                      <TableCell className="text-center font-bold">{Number(r.overall_rating).toFixed(1)}</TableCell>
-                      <TableCell className="text-[10px]">{new Date(r.created_at as string).toLocaleDateString("th-TH")}</TableCell>
+                      <TableCell data-cell="title" className="text-xs">{(r.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
+                      <TableCell data-label="ผู้จ้าง" className="text-xs">{(r.employer as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="นักศึกษา" className="text-xs">{(r.student as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="คุณภาพ" className="text-center text-yellow-600">{stars(r.score_quality as number)}</TableCell>
+                      <TableCell data-label="ตรงเวลา" className="text-center text-yellow-600">{stars(r.score_punctuality as number)}</TableCell>
+                      <TableCell data-label="ทัศนคติ" className="text-center text-yellow-600">{stars(r.score_attitude as number)}</TableCell>
+                      <TableCell data-label="เฉลี่ย" className="text-center font-bold">{Number(r.overall_rating).toFixed(1)}</TableCell>
+                      <TableCell data-label="วันที่" className="text-[0.68rem]">{new Date(r.created_at as string).toLocaleDateString("th-TH")}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -167,7 +167,7 @@ export default function AdminReviewsPage() {
           <CardHeader><CardTitle className="text-foreground">นักศึกษาให้ดาวผู้จ้าง (1-5 ดาว)</CardTitle></CardHeader>
           <CardContent>
             {studentReviews.length > 0 ? (
-              <Table>
+              <Table stackOnMobile>
                 <TableHeader>
                   <TableRow>
                     <TableHead>งาน</TableHead>
@@ -183,14 +183,14 @@ export default function AdminReviewsPage() {
                 <TableBody>
                   {studentReviews.map((r: Record<string, unknown>) => (
                     <TableRow key={r.id as string}>
-                      <TableCell className="text-xs">{(r.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(r.student as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(r.employer as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-center text-yellow-600">{stars(r.score_clarity as number)}</TableCell>
-                      <TableCell className="text-center text-yellow-600">{stars(r.score_payment as number)}</TableCell>
-                      <TableCell className="text-center text-yellow-600">{stars(r.score_safety as number)}</TableCell>
-                      <TableCell className="text-center font-bold">{Number(r.overall_rating).toFixed(1)}</TableCell>
-                      <TableCell className="text-[10px]">{new Date(r.created_at as string).toLocaleDateString("th-TH")}</TableCell>
+                      <TableCell data-cell="title" className="text-xs">{(r.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
+                      <TableCell data-label="นักศึกษา" className="text-xs">{(r.student as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="ผู้จ้าง" className="text-xs">{(r.employer as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="ชัดเจน" className="text-center text-yellow-600">{stars(r.score_clarity as number)}</TableCell>
+                      <TableCell data-label="จ่ายเงิน" className="text-center text-yellow-600">{stars(r.score_payment as number)}</TableCell>
+                      <TableCell data-label="ปลอดภัย" className="text-center text-yellow-600">{stars(r.score_safety as number)}</TableCell>
+                      <TableCell data-label="เฉลี่ย" className="text-center font-bold">{Number(r.overall_rating).toFixed(1)}</TableCell>
+                      <TableCell data-label="วันที่" className="text-[0.68rem]">{new Date(r.created_at as string).toLocaleDateString("th-TH")}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -208,7 +208,7 @@ export default function AdminReviewsPage() {
           <CardHeader><CardTitle className="text-foreground">Mentor ประเมิน Trainee (Rubric 1-4)</CardTitle></CardHeader>
           <CardContent>
             {mentorReviews.length > 0 ? (
-              <Table>
+              <Table stackOnMobile>
                 <TableHeader>
                   <TableRow>
                     <TableHead>งาน</TableHead>
@@ -225,15 +225,15 @@ export default function AdminReviewsPage() {
                 <TableBody>
                   {mentorReviews.map((r: Record<string, unknown>) => (
                     <TableRow key={r.id as string}>
-                      <TableCell className="text-xs">{(r.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(r.mentor as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-xs">{(r.trainee as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
-                      <TableCell className="text-center font-mono">{r.score_effort as number}/4</TableCell>
-                      <TableCell className="text-center font-mono">{r.score_safety as number}/4</TableCell>
-                      <TableCell className="text-center font-mono">{r.score_skill_dev as number}/4</TableCell>
-                      <TableCell className="text-center font-bold">{Number(r.weighted_score).toFixed(1)}</TableCell>
-                      <TableCell className="text-center">{r.recommend_promotion ? "✅" : "-"}</TableCell>
-                      <TableCell className="text-[10px]">{new Date(r.created_at as string).toLocaleDateString("th-TH")}</TableCell>
+                      <TableCell data-cell="title" className="text-xs">{(r.job as Record<string, unknown>)?.title as string ?? "-"}</TableCell>
+                      <TableCell data-label="Mentor" className="text-xs">{(r.mentor as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="Trainee" className="text-xs">{(r.trainee as Record<string, unknown>)?.name as string ?? "-"}</TableCell>
+                      <TableCell data-label="ตั้งใจ" className="text-center font-mono">{r.score_effort as number}/4</TableCell>
+                      <TableCell data-label="ปลอดภัย" className="text-center font-mono">{r.score_safety as number}/4</TableCell>
+                      <TableCell data-label="ทักษะ" className="text-center font-mono">{r.score_skill_dev as number}/4</TableCell>
+                      <TableCell data-label="เฉลี่ย" className="text-center font-bold">{Number(r.weighted_score).toFixed(1)}</TableCell>
+                      <TableCell data-label="แนะนำเลื่อน" className="text-center">{r.recommend_promotion ? "✅" : "-"}</TableCell>
+                      <TableCell data-label="วันที่" className="text-[0.68rem]">{new Date(r.created_at as string).toLocaleDateString("th-TH")}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

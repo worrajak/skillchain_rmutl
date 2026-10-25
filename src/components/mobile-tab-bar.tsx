@@ -1,191 +1,127 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, Briefcase, Wallet, User, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { roleNav, activeHref, type NavItem } from "@/lib/role-nav";
 
 /**
- * Mobile bottom tab bar — fixed to bottom of viewport on small screens.
- * Hidden on desktop (md:hidden). Visible on all authenticated pages.
+ * แถบล่างบนมือถือ — ติดขอบล่างของจอเล็ก ซ่อนบนจอกว้าง (md ขึ้นไป)
  *
- * Center "scan" FAB is role-aware:
- *   - student → /student/scan (scan job QR to check-in/submit)
- *   - employer → /employer/scan (scan student QR to confirm)
- *   - staff → /project-staff/scan (scan job QR for review)
- *   - admin → /admin/wallets (default to wallet management)
+ * รายการมาจาก src/lib/role-nav.ts ชุดเดียวกับเมนูข้าง เดิมแถบนี้มีรายการ
+ * ของตัวเอง อาจารย์กับผู้บริจาคจึงตกไปใช้ค่า default ที่ชี้ไป /dashboard
+ * ซึ่งไม่มีอยู่จริง และปุ่มสแกนของ admin พาไปหน้า Wallets
+ *
+ * ปุ่มกลางเป็นงานหลักของแต่ละบทบาท: สแกน QR สำหรับนักศึกษา ผู้ว่าจ้าง
+ * คณะทำงาน · ประเมินสำหรับอาจารย์ · บริจาคสำหรับผู้บริจาค · งานสำหรับ admin
  */
-
-interface Tab {
-  href: string;
-  icon: typeof Home;
-  label: string;
-}
-
-function tabsFor(role: string | null): { left: Tab[]; right: Tab[]; scanHref: string } {
-  if (role === "student") {
-    return {
-      left: [
-        { href: "/student/dashboard", icon: Home, label: "หน้าหลัก" },
-        { href: "/student/jobs", icon: Briefcase, label: "งาน" },
-      ],
-      right: [
-        { href: "/wallet", icon: Wallet, label: "Wallet" },
-        { href: "/profile", icon: User, label: "ฉัน" },
-      ],
-      scanHref: "/scan",
-    };
-  }
-  if (role === "employer") {
-    return {
-      left: [
-        { href: "/employer/dashboard", icon: Home, label: "หน้าหลัก" },
-        { href: "/employer/jobs", icon: Briefcase, label: "งานของฉัน" },
-      ],
-      right: [
-        { href: "/wallet", icon: Wallet, label: "Wallet" },
-        { href: "/profile", icon: User, label: "ฉัน" },
-      ],
-      scanHref: "/scan",
-    };
-  }
-  if (role === "project_staff" || role === "rmutl_staff") {
-    return {
-      left: [
-        { href: "/project-staff/dashboard", icon: Home, label: "หน้าหลัก" },
-        { href: "/project-staff/active-jobs", icon: Briefcase, label: "งาน" },
-      ],
-      right: [
-        { href: "/wallet", icon: Wallet, label: "Wallet" },
-        { href: "/profile", icon: User, label: "ฉัน" },
-      ],
-      scanHref: "/scan",
-    };
-  }
-  if (role === "admin" || role === "superadmin") {
-    return {
-      left: [
-        { href: "/admin/dashboard", icon: Home, label: "หน้าหลัก" },
-        { href: "/admin/wallets", icon: Briefcase, label: "Wallets" },
-      ],
-      right: [
-        { href: "/admin/trpb", icon: Wallet, label: "TRPB" },
-        { href: "/profile", icon: User, label: "ฉัน" },
-      ],
-      scanHref: "/admin/wallets",
-    };
-  }
-  // Default (donor / teacher / unauthenticated fallback)
-  return {
-    left: [
-      { href: "/dashboard", icon: Home, label: "หน้าหลัก" },
-      { href: "/wallet", icon: Wallet, label: "Wallet" },
-    ],
-    right: [
-      { href: "/verify", icon: Briefcase, label: "ตรวจสอบ" },
-      { href: "/profile", icon: User, label: "ฉัน" },
-    ],
-    scanHref: "/verify",
-  };
-}
-
 export function MobileTabBar() {
   const pathname = usePathname() ?? "";
-  const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
-  const [authed, setAuthed] = useState(false);
 
+  // role ไม่เปลี่ยนระหว่างใช้งาน — ดึงครั้งเดียว และอัปเดตเมื่อ login/logout
   useEffect(() => {
+    const supabase = createClient();
     let cancelled = false;
+
     async function load() {
-      const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (cancelled || !user) return;
-      setAuthed(true);
+      if (cancelled) return;
+      if (!user) {
+        setRole(null);
+        return;
+      }
       const { data: profile } = await supabase
         .from("skc_users")
         .select("role")
         .eq("id", user.id)
         .single();
-      if (!cancelled && profile?.role) setRole(profile.role as string);
+      if (!cancelled) setRole((profile?.role as string) ?? null);
     }
+
     load();
-    return () => { cancelled = true; };
-  }, [pathname]);
+    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
-  // Hide on auth pages + landing + print/guides
+  // หน้าที่ไม่ต้องมีแถบ: หน้าแรก · login/สมัคร · ตรวจใบรับรอง · หน้าพิมพ์
   const HIDE_ON = ["/login", "/register", "/verify", "/quick-login", "/j/", "/guides/"];
-  if (HIDE_ON.some((p) => pathname.startsWith(p))) return null;
-  if (pathname === "/") return null;
-  if (!authed) return null;
+  if (pathname === "/" || HIDE_ON.some((p) => pathname.startsWith(p))) return null;
 
-  const { left, right, scanHref } = tabsFor(role);
+  const nav = roleNav(role);
+  if (!nav) return null;
 
-  function isActive(href: string) {
-    if (href === pathname) return true;
-    // Treat /student/jobs/123 as active for /student/jobs
-    if (href !== "/" && pathname.startsWith(href)) return true;
-    return false;
-  }
+  const [l1, l2, r1, r2] = nav.tabs;
+  const current = activeHref(pathname, [...nav.tabs, nav.primary]);
+  const Primary = nav.primary.icon;
+  const primaryActive = current === nav.primary.href;
 
   return (
     <>
-      {/* Spacer so content isn't hidden behind the bar */}
+      {/* กันเนื้อหาท้ายหน้าไม่ให้ถูกแถบบัง */}
       <div className="md:hidden h-20" aria-hidden />
 
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-        aria-label="Bottom navigation"
+        aria-label="เมนูหลัก"
       >
-        <div className="grid grid-cols-5 items-end h-16 max-w-md mx-auto relative">
-          {left.map((t) => (
-            <TabLink key={t.href} {...t} active={isActive(t.href)} />
-          ))}
+        <div className="relative mx-auto grid h-16 max-w-md grid-cols-5 items-stretch">
+          <TabLink item={l1} active={current === l1.href} />
+          <TabLink item={l2} active={current === l2.href} />
 
-          {/* Center FAB — slightly raised */}
-          <button
-            onClick={() => router.push(scanHref)}
-            className="absolute left-1/2 -translate-x-1/2 -top-5 size-14 rounded-full shadow-lg flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 to-blue-600 text-white ring-4 ring-card hover:from-sky-400 hover:to-blue-500 transition-all"
-            aria-label="สแกน QR"
-          >
-            <ScanLine className="size-6" />
-          </button>
-          {/* placeholder column */}
-          <div aria-hidden />
+          {/* ปุ่มกลาง ยกขึ้นเหนือแถบ */}
+          <div className="relative flex justify-center">
+            <Link
+              href={nav.primary.href}
+              aria-label={nav.primary.label}
+              aria-current={primaryActive ? "page" : undefined}
+              className={cn(
+                "absolute -top-5 flex size-14 items-center justify-center rounded-full",
+                "bg-primary text-primary-foreground shadow-lg ring-4 ring-card",
+                "transition-transform active:scale-95"
+              )}
+            >
+              <Primary className="size-6" />
+            </Link>
+            <span
+              className={cn(
+                "self-end pb-1.5 text-[0.68rem]",
+                primaryActive ? "font-semibold text-primary" : "text-muted-foreground"
+              )}
+            >
+              {nav.primary.label}
+            </span>
+          </div>
 
-          {right.map((t) => (
-            <TabLink key={t.href} {...t} active={isActive(t.href)} />
-          ))}
+          <TabLink item={r1} active={current === r1.href} />
+          <TabLink item={r2} active={current === r2.href} />
         </div>
       </nav>
     </>
   );
 }
 
-function TabLink({
-  href,
-  icon: Icon,
-  label,
-  active,
-}: {
-  href: string;
-  icon: typeof Home;
-  label: string;
-  active: boolean;
-}) {
+function TabLink({ item, active }: { item: NavItem; active: boolean }) {
+  const Icon = item.icon;
   return (
     <Link
-      href={href}
+      href={item.href}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "flex flex-col items-center justify-center h-full gap-0.5 text-[10px] transition-colors",
-        active ? "text-sky-600" : "text-muted-foreground hover:text-foreground",
+        "flex flex-col items-center justify-center gap-0.5 text-[0.68rem] transition-colors",
+        active ? "text-primary" : "text-muted-foreground hover:text-foreground"
       )}
     >
       <Icon className={cn("size-5", active && "stroke-[2.5]")} />
-      <span className={cn(active && "font-medium")}>{label}</span>
+      <span className={cn("max-w-full truncate px-1", active && "font-semibold")}>
+        {item.label}
+      </span>
     </Link>
   );
 }
