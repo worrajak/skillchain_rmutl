@@ -9,7 +9,7 @@ import { roleNav, activeHref } from "@/lib/role-nav";
 import { TrpbBalance } from "@/components/trpb-balance";
 import { UserMenu } from "@/components/user-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
-import { InstallBanner } from "@/components/pwa";
+import { InstallBanner, PushPrompt } from "@/components/pwa";
 
 /**
  * โครงหน้าของทุกบทบาทหลัง login — เมนูข้าง + แถบบน
@@ -157,6 +157,7 @@ export function RoleShell({
 
         <main className="flex-1 min-w-0 p-3 sm:p-4 lg:p-6">
           <InstallBanner />
+          <PushPrompt />
           {children}
         </main>
       </div>

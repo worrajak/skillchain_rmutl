@@ -1,3 +1,4 @@
+import { sendPushToUsers } from "@/lib/web-push";
 // Telegram Bot integration for SkillChain notifications
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const OWNER_CHAT_ID = process.env.TELEGRAM_OWNER_CHAT_ID;
@@ -204,6 +205,9 @@ export async function createNotification(
 
   // Send Telegram (non-blocking)
   notifyViaTelegram(supabase, notification.user_id, notification.title, notification.body, notification.link);
+
+  // เด้งเข้ามือถือที่ติดตั้งแอปและเปิดรับไว้ (non-blocking · ไม่ได้ตั้ง VAPID ก็ข้ามไป)
+  void sendPushToUsers([notification.user_id]);
 }
 
 // Batch version
@@ -225,6 +229,8 @@ export async function createNotifications(
   for (const n of notifications) {
     notifyViaTelegram(supabase, n.user_id, n.title, n.body, n.link);
   }
+
+  void sendPushToUsers(notifications.map((n) => n.user_id));
 }
 
 // Generate a unique link token for connecting Telegram
