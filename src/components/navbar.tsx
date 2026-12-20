@@ -61,7 +61,8 @@ export function Navbar() {
     // อัปเดตทันทีเมื่อ login/logout ในแท็บนี้หรือแท็บอื่น
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session?.user) setRole(false);
-      else load();
+      // เลื่อนออกนอก callback — เรียก supabase ใน callback ทำให้ lock ของ auth ค้าง
+      else setTimeout(load, 0);
     });
 
     return () => {

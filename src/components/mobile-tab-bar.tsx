@@ -42,7 +42,12 @@ export function MobileTabBar() {
     }
 
     load();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
+    // ห้ามคืน promise หรือเรียก supabase ตรง ๆ ใน callback — supabase รอ callback
+    // ทั้งที่ยังถือ lock ของ auth อยู่ load() ที่ขอ lock เดียวกันจะค้างทั้งหน้า (deadlock)
+    // จึงเลื่อนไปทำหลัง callback จบด้วย setTimeout ตามที่เอกสาร supabase แนะนำ
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      setTimeout(load, 0);
+    });
     return () => {
       cancelled = true;
       sub.subscription.unsubscribe();

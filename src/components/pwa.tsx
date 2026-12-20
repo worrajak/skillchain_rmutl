@@ -63,7 +63,9 @@ export function InstallBanner() {
     noopSubscribe,
     () =>
       /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+      // iPad รุ่นใหม่ส่ง UA แบบ Mac — ดูทั้ง UA และจอสัมผัส ไม่ดู platform อย่างเดียว
+      // (ตัวจำลองมือถือบน Mac ส่ง UA Android แต่ platform ยังเป็น MacIntel)
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
     () => false
   );
   const dismissedStored = useSyncExternalStore(noopSubscribe, readDismissed, () => "1");
