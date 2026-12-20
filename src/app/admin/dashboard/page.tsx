@@ -111,8 +111,9 @@ export default function AdminDashboardPage() {
         supabase.from("skc_users").select("id", { count: "exact", head: true }).gte("created_at", thisMonthStart),
         supabase.from("skc_users").select("id", { count: "exact", head: true })
           .gte("created_at", lastMonthStart).lt("created_at", lastMonthEnd),
-        supabase.from("skc_trpb_transactions").select("amount").eq("kind", "RELEASE").gte("created_at", thisMonthStart),
-        supabase.from("skc_trpb_transactions").select("amount").eq("kind", "RELEASE")
+        // คอลัมน์จริงคือ tx_type (TrpbTxType) — ไม่ใช่ kind · เงินที่จ่ายออกคือ ESCROW_RELEASE
+        supabase.from("skc_trpb_transactions").select("amount").eq("tx_type", "ESCROW_RELEASE").gte("created_at", thisMonthStart),
+        supabase.from("skc_trpb_transactions").select("amount").eq("tx_type", "ESCROW_RELEASE")
           .gte("created_at", lastMonthStart).lt("created_at", lastMonthEnd),
         supabase.from("skc_jobs").select("id", { count: "exact", head: true }).eq("status", "PENDING_REVIEW"),
         supabase.from("skc_job_assignment_requests").select("id", { count: "exact", head: true }).eq("status", "PENDING"),
@@ -122,7 +123,9 @@ export default function AdminDashboardPage() {
         supabase.from("skc_jobs").select("id", { count: "exact", head: true })
           .in("status", ["OPEN", "ASSIGNED", "CONFIRMED", "IN_PROGRESS"]).is("approved_by_staff", null),
         supabase.from("skc_users").select("id", { count: "exact", head: true }).eq("approval_status", "PENDING"),
-        supabase.from("skc_disputes").select("id", { count: "exact", head: true }).eq("status", "OPEN"),
+        // DisputeStatus ในฐานจริง: RAISED · UNDER_REVIEW · MEDIATION · RESOLVED (ไม่มี OPEN)
+        supabase.from("skc_disputes").select("id", { count: "exact", head: true })
+          .in("status", ["RAISED", "UNDER_REVIEW", "MEDIATION"]),
         supabase.from("skc_jobs").select("employer_id, student_id, updated_at").gte("updated_at", sevenDaysAgo),
         supabase.from("skc_jobs").select("updated_at")
           .in("status", ["COMPLETED", "CLOSED"])
