@@ -34,6 +34,7 @@ import { StudentReviewForm } from "@/components/reviews/student-review-form";
 import { ImageUpload } from "@/components/image-upload";
 import { ImageGallery } from "@/components/image-gallery";
 import { getCampusLabel } from "@/types/database";
+import { StudentQuests } from "@/components/student-quests";
 
 const CREDENTIAL_CONFIG: Record<string, { num: number; name: string; color: string; gradient: string; icon: typeof Award }> = {
   LEVEL_1: { num: 1, name: "ลงทะเบียน", color: "text-gray-600", gradient: "from-gray-400 to-gray-500", icon: UserCheck },
@@ -188,6 +189,9 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="space-y-6">
+      {/* เลเวล · streak · ภารกิจแรก · ตรา (แรงจูงใจแบบเกม) */}
+      {userId && <StudentQuests userId={userId} />}
+
       {/* Welcome + Credential */}
       <div className="grid lg:grid-cols-3 gap-4">
         <Card className="lg:col-span-2">
